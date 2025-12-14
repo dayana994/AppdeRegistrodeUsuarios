@@ -1,0 +1,349 @@
+@page "/register"
+@using AppdeRegistrodeUsuarios.Models
+@using AppdeRegistrodeUsuarios.Services
+@inject UsuarioService UsuarioService
+@inject NavigationManager Navigation
+
+<PageTitle>Registro de Usuario</PageTitle>
+
+<style>
+    .register-container {
+        min-height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .register-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .register-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        text-align: center;
+        color: white;
+    }
+
+    .register-header h2 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.75rem;
+    }
+
+    .register-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+    }
+
+    .register-body {
+        padding: 2rem;
+        background: white;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control-custom {
+        border-radius: 10px;
+        border: 2px solid #e0e0e0;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        outline: none;
+    }
+
+    .form-control-custom.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .form-control-custom.is-valid {
+        border-color: #28a745;
+    }
+
+    .input-icon {
+        position: absolute;
+        right: 15px;
+        top: 38px;
+        color: #999;
+        font-size: 1.1rem;
+    }
+
+    .btn-register {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 0.875rem 2rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-register:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-register:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    .validation-message-custom {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .success-modal {
+        border-radius: 15px;
+        border: none;
+        overflow: hidden;
+    }
+
+    .success-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        padding: 1.5rem;
+        color: white;
+    }
+
+    .success-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        color: #333;
+        font-size: 1rem;
+    }
+</style>
+
+<div class="register-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6 col-xl-5">
+                <div class="card register-card">
+                    <div class="register-header">
+                        <h2>👤 Crear Nueva Cuenta</h2>
+                        <p>Completa el formulario para registrarte</p>
+                    </div>
+                    <div class="register-body">
+                        @if (editContext != null)
+                        {
+                            <EditForm EditContext="@editContext" OnValidSubmit="@HandleValidSubmit">
+                                <DataAnnotationsValidator />
+                                <ValidationSummary class="alert alert-danger" role="alert" />
+
+                                <div class="form-group-custom">
+                                    <label for="nombre" class="form-label-custom">
+                                        <span>👤</span> Nombre Completo
+                                    </label>
+                                    <InputText id="nombre" 
+                                               class="form-control form-control-custom" 
+                                               placeholder="Ingresa tu nombre completo"
+                                               @bind-Value="usuario.Nombre" />
+                                    <ValidationMessage For="@(() => usuario.Nombre)" class="validation-message-custom" />
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label for="email" class="form-label-custom">
+                                        <span>📧</span> Correo Electrónico
+                                    </label>
+                                    <InputText id="email" 
+                                               type="email" 
+                                               class="form-control form-control-custom" 
+                                               placeholder="ejemplo@correo.com"
+                                               @bind-Value="usuario.Email" />
+                                    <ValidationMessage For="@(() => usuario.Email)" class="validation-message-custom" />
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label for="contrasena" class="form-label-custom">
+                                        <span>🔒</span> Contraseña
+                                    </label>
+                                    <InputText id="contrasena" 
+                                               type="password" 
+                                               class="form-control form-control-custom" 
+                                               placeholder="Mínimo 6 caracteres"
+                                               @bind-Value="usuario.Contrasena" />
+                                    <ValidationMessage For="@(() => usuario.Contrasena)" class="validation-message-custom" />
+                                    <small class="form-text text-muted">La contraseña debe tener al menos 6 caracteres</small>
+                                </div>
+
+                                <div class="d-grid gap-2 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-register text-white" disabled="@isSubmitting">
+                                        @if (isSubmitting)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                            <span>Registrando...</span>
+                                        }
+                                        else
+                                        {
+                                            <span>✨ Crear Cuenta</span>
+                                        }
+                                    </button>
+                                </div>
+                            </EditForm>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (mostrarConfirmacion)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px);" id="modalConfirmacion">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content success-modal shadow-lg">
+                <div class="success-header text-center">
+                    <div class="success-icon">✅</div>
+                    <h4 class="modal-title mb-0">¡Registro Exitoso!</h4>
+                    <p class="mb-0 mt-2" style="opacity: 0.95;">Tu cuenta ha sido creada correctamente</p>
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" @onclick="CerrarConfirmacion" style="opacity: 0.8;"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="info-item">
+                        <div class="info-label">👤 Nombre</div>
+                        <div class="info-value">@usuarioRegistrado.Nombre</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📧 Email</div>
+                        <div class="info-value">@usuarioRegistrado.Email</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">📅 Fecha de Registro</div>
+                        <div class="info-value">@usuarioRegistrado.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="alert alert-info mt-3 mb-0" role="alert">
+                        <strong>ℹ️</strong> Total de usuarios registrados: <strong>@UsuarioService.Contar()</strong>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="CerrarConfirmacion" style="border-radius: 10px;">
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn btn-primary" @onclick="RegistrarOtro" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 10px; font-weight: 600;">
+                        ➕ Registrar Otro Usuario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private Usuario usuario = new();
+    private EditContext editContext;
+    private ValidationMessageStore messageStore = null!;
+    private bool mostrarConfirmacion = false;
+    private bool isSubmitting = false;
+    private Usuario usuarioRegistrado = new();
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(usuario);
+        messageStore = new ValidationMessageStore(editContext);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+        
+        // Limpiar mensajes de validación previos
+        messageStore.Clear();
+        
+        // Simular un pequeño delay para mejor UX
+        await Task.Delay(500);
+
+        // Verificar si el email ya existe
+        var usuarioExistente = UsuarioService.ObtenerPorEmail(usuario.Email);
+        if (usuarioExistente != null)
+        {
+            // Agregar error de validación manual
+            messageStore.Clear();
+            messageStore.Add(() => usuario.Email, "Este email ya está registrado");
+            editContext.NotifyValidationStateChanged();
+            isSubmitting = false;
+            StateHasChanged();
+            return;
+        }
+
+        // Registrar el usuario
+        usuarioRegistrado = UsuarioService.Registrar(new Usuario
+        {
+            Nombre = usuario.Nombre,
+            Email = usuario.Email,
+            Contrasena = usuario.Contrasena
+        });
+        mostrarConfirmacion = true;
+        isSubmitting = false;
+        StateHasChanged();
+    }
+
+    private void CerrarConfirmacion()
+    {
+        mostrarConfirmacion = false;
+        ResetearFormulario();
+    }
+
+    private void RegistrarOtro()
+    {
+        mostrarConfirmacion = false;
+        ResetearFormulario();
+    }
+
+    private void ResetearFormulario()
+    {
+        usuario = new Usuario();
+        editContext = new EditContext(usuario);
+        messageStore = new ValidationMessageStore(editContext);
+        StateHasChanged();
+    }
+}
+
